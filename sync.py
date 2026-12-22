@@ -84,10 +84,11 @@ def main():
     run = lambda *a: subprocess.run([GIT, '-C', REPO, *a], capture_output=True, text=True, encoding='utf-8',
                                     creationflags=0x08000000)
     run('add', '-A')
-    if not run('status', '--porcelain').stdout.strip():
-        return
-    run('-c', 'user.name=nikita50752-rgb', '-c', 'user.email=357074759+nikita50752-rgb@users.noreply.github.com',
-        'commit', '-qm', 'update')
+    if run('status', '--porcelain').stdout.strip():
+        run('-c', 'user.name=nikita50752-rgb', '-c', 'user.email=357074759+nikita50752-rgb@users.noreply.github.com',
+            'commit', '-qm', 'update')
+    elif run('rev-list', '--count', '@{u}..HEAD').stdout.strip() in ('', '0'):
+        return      # нового нет и всё отправлено (если прошлая отправка сорвалась — пробуем ещё раз)
     r = run('push', '-q')
     log(('OK, файлов: %d' % len(items)) if r.returncode == 0 else 'ОШИБКА push: ' + r.stderr.strip()[:300])
 
